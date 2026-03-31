@@ -2,7 +2,6 @@ pipeline {
     agent any
     
     environment {
-        // Ini wajib agar Flutter tahu di mana alat-alat Android-nya
         ANDROID_HOME = "/opt/Android"
         PATH = "/opt/flutter/bin:/opt/Android/cmdline-tools/latest/bin:/opt/Android/platform-tools:$PATH"
     }
@@ -10,7 +9,8 @@ pipeline {
     stages {
         stage('Build Flutter APK') {
             steps {
-                dir('register_system/backend/flutter_app') {
+                // Tambahkan 'flutter_jenkins-main/' di depan alamatnya
+                dir('flutter_jenkins-main/register_system/backend/flutter_app') {
                     sh 'flutter clean'
                     sh 'flutter pub get'
                     sh 'flutter build apk --release'
@@ -20,8 +20,8 @@ pipeline {
         
         stage('Archive APK') {
             steps {
-                dir('register_system/backend/flutter_app') {
-                    // Pastikan nama filenya lengkap .apk
+                // Tambahkan 'flutter_jenkins-main/' juga di sini
+                dir('flutter_jenkins-main/register_system/backend/flutter_app') {
                     archiveArtifacts artifacts: 'build/app/outputs/flutter-apk/app-release.apk', fingerprint: true
                 }
             }
@@ -30,7 +30,7 @@ pipeline {
 
     post {
         success {
-            echo 'Mantap! Build Flutter APK berhasil.'
+            echo 'Mantap! Akhirnya Build Flutter APK berhasil.'
         }
     }
 }
