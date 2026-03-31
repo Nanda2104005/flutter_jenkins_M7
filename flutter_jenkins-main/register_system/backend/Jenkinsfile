@@ -2,32 +2,12 @@ pipeline {
     agent any
     
     environment {
-        // Memberitahu Jenkins di mana letak Flutter dan Android SDK
-        ANDROID_HOME = "/home/nanda/Android"
-        PATH = "/home/nanda/flutter/bin:/home/nanda/Android/cmdline-tools/latest/bin:/home/nanda/Android/platform-tools:$PATH"
+        // Ini wajib agar Flutter tahu di mana alat-alat Android-nya
+        ANDROID_HOME = "/opt/Android"
+        PATH = "/opt/flutter/bin:/opt/Android/cmdline-tools/latest/bin:/opt/Android/platform-tools:$PATH"
     }
 
     stages {
-
-        stage('Checkout Repo') {
-            steps {
-                git 'https://github.com/Aqshalikhsan/Flutter-FastAPI-SQLiteBase.git'
-            }
-        }
-
-        stage('Build Flutter') {
-            steps {
-                dir('register_system/backend/flutter_app') {
-
-                    sh 'flutter clean'
-                    sh 'flutter pub get'
-                    sh 'flutter build apk --release'
-
-                }
-            }
-        }
-
-        stages {
         stage('Build Flutter APK') {
             steps {
                 dir('register_system/backend/flutter_app') {
@@ -37,6 +17,20 @@ pipeline {
                 }
             }
         }
+        
+        stage('Archive APK') {
+            steps {
+                dir('register_system/backend/flutter_app') {
+                    // Pastikan nama filenya lengkap .apk
+                    archiveArtifacts artifacts: 'build/app/outputs/flutter-apk/app-release.apk', fingerprint: true
+                }
+            }
+        }
     }
-}
+
+    post {
+        success {
+            echo 'Mantap! Build Flutter APK berhasil.'
+        }
+    }
 }
